@@ -1,0 +1,28 @@
+@startuml
+
+!include <C4/C4_Context>
+
+Person(User, "Пользователь")
+Person(EmployeeBack, "Сотрудник бэк-офиса")
+Person(EmployeeCallCenter, "Сотрудник кол-центра")
+
+System(CBS, "АБС")
+System(CallCenterSystem, "Система кол-центра")
+System(InternetBank, "Интернет-банк")
+System(Site, "Сайт")
+System(Notifications, "Микросервис уведомлений")
+
+System_Ext(Operator, "Телеком-оператор")
+
+Rel(User, InternetBank, "Подает заявку")
+Rel(InternetBank, CBS, "Отправляет заявки")
+Rel(CBS, Notifications, "Отправляет запрос на отправку СМС")
+Rel(Notifications, Operator, "Отправляет запрос на отправку СМС")
+
+Rel(EmployeeBack, CBS, "Образатывает заявки")
+
+Rel(User, Site, "Подает заявку")
+Rel(Site, CallCenterSystem, "Отправляет заявки")
+Rel(EmployeeCallCenter, CallCenterSystem, "Обрабатывает заявки")
+
+@enduml
