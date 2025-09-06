@@ -1,0 +1,33 @@
+@startuml
+
+!include <C4/C4_Container>
+
+Person(EmployeeCallCenterExternal, "Сотрудник внешнего кол-центра")
+Person(EmployeeCallCenter, "Сотрудник кол-центра")
+
+System_Boundary(CBS, "ABC") {
+    Container(CBSServer, "ABC", "Delphi")
+    ContainerDb(CBSDb, "База данных ABC", "Oracle")
+    
+    Container(CBSRates, "Микросервис ставок")
+    ContainerDb(CBSRatesDb, "База данных ставок", "mongodb")
+    
+    ContainerDb(SFTP, "SFTP сервер")
+    
+    Rel(CBSServer, CBSDb, "Использует")
+    
+    Rel(CBSRates, CBSDb, "Получает ставки")
+    Rel(CBSRates, CBSRatesDb, "Сохраняет ставки")
+    Rel(CBSRates, SFTP, "Сохраняет файлы со стравками")
+}
+
+System(CallCenterSystem, "Система кол-центра")
+System_Ext(CallCenterSystemExternal, "Система внешнего кол-центра")
+
+Rel(CallCenterSystem, CBSRates, "Получает ставки")
+Rel(CallCenterSystemExternal, SFTP, "Получает ставки")
+
+Rel(EmployeeCallCenter, CallCenterSystem, "Просматривает ставки")
+Rel(EmployeeCallCenterExternal, CallCenterSystemExternal, "Просматривает ставки")
+
+@enduml

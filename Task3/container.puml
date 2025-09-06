@@ -1,0 +1,46 @@
+@startuml
+
+!include <C4/C4_Container>
+
+Person(User, "Пользователь")
+Person(EmployeeBack, "Сотрудник бэк-офиса")
+
+System_Boundary(CBS, "ABC") {
+    Container(CBSServer, "ABC", "Delphi")
+    ContainerDb(CBSDb, "База данных ABC", "Oracle")
+    
+    Rel(CBSServer, CBSDb, "Использует")
+}
+
+System_Boundary(InternetBank, "Интернет-банк") {
+    Container(InternetBankServer, "Текущий сервер интернет-банка", "ASP.NET MVC 4.5")
+    ContainerDb(InternetBankDb, "База данных интернет-банка", "MSSQL")
+    
+    Container(InternetBankDeposits, "Микросервис депозитов", "ASP.NET MVC 4.5")
+    ContainerDb(InternetBankDepositsDb, "База данных депозитов", "MSSQL")
+    
+    Rel(InternetBankServer, InternetBankDb, "Использует")
+    Rel(InternetBankDeposits, InternetBankDepositsDb, "Использует")
+    
+    Rel(InternetBankServer, InternetBankDeposits, "Получает данные депозитов")
+}
+
+ContainerQueue(Kafka, "Брокер", "Kafka")
+
+System(Notifications, "Микросервис уведомлений")
+
+System_Ext(Operator, "Телеком-оператор")
+
+Rel(User, InternetBankDeposits, "Отправляет заявку")
+Rel(EmployeeBack, CBSServer, "Обрабатывает заявки")
+
+Rel(CBSServer, Notifications, "Отправляет запрос на отправку СМС")
+Rel(Notifications, Operator, "Отправляет запрос на отправку СМС")
+
+Rel(InternetBankDeposits, Kafka, "Отправляет заявки")
+Rel(CBSServer, Kafka, "Забирает заявки")
+
+Rel(CBSServer, Kafka, "Отправляет запросы на отправку смс")
+Rel(Notifications, Kafka, "Забирает запросы на отправку смс")
+
+@enduml
