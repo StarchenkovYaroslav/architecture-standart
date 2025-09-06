@@ -12,7 +12,7 @@ System_Boundary(CBS, "ABC") {
     Container(CBSRates, "Микросервис ставок")
     ContainerDb(CBSRatesDb, "База данных ставок", "mongodb")
     
-    ContainerDb(SFTP, "SFTP сервет")
+    ContainerDb(SFTP, "SFTP сервер")
     
     Rel(CBSServer, CBSDb, "Использует")
     
